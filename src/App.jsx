@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { Menu, Send, CheckCircle, List, DollarSign, UserCheck, Search } from 'lucide-react';
+import { Menu, Send, CheckCircle, List, DollarSign, UserCheck, Search, Settings, Save, Edit2 } from 'lucide-react';
 
 // Configuration
-const config = {
-  BASE_URL: 'http://localhost:8080'
-};
+// Configuration
+const getBaseUrl = () => localStorage.getItem('api_base_url') || 'http://localhost:8080';
 
 // Toast notification component
 const Toast = ({ message, type, onClose }) => {
@@ -14,7 +13,7 @@ const Toast = ({ message, type, onClose }) => {
   }, [onClose]);
 
   const bgColor = type === 'success' ? 'bg-green-500' : 'bg-red-500';
-  
+
   return (
     <div className={`fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in`}>
       {message}
@@ -25,7 +24,7 @@ const Toast = ({ message, type, onClose }) => {
 // API Service
 const api = {
   async sendSMS(data, sendType = 'POST') {
-    const response = await fetch(`${config.BASE_URL}/sms/send?sendType=${sendType}`, {
+    const response = await fetch(`${getBaseUrl()}/sms/send?sendType=${sendType}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -35,19 +34,19 @@ const api = {
   },
 
   async getSMSStatus(ref) {
-    const response = await fetch(`${config.BASE_URL}/sms/get-status/${ref}`);
+    const response = await fetch(`${getBaseUrl()}/sms/get-status/${ref}`);
     if (!response.ok) throw new Error('Failed to get SMS status');
     return response.text();
   },
 
   async getAllMessages() {
-    const response = await fetch(`${config.BASE_URL}/sms/all`);
+    const response = await fetch(`${getBaseUrl()}/sms/all`);
     if (!response.ok) throw new Error('Failed to fetch messages');
     return response.json();
   },
 
   async initiatePayment(data) {
-    const response = await fetch(`${config.BASE_URL}/payments/initiate`, {
+    const response = await fetch(`${getBaseUrl()}/payments/initiate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -57,7 +56,7 @@ const api = {
   },
 
   async validatePayee(data) {
-    const response = await fetch(`${config.BASE_URL}/payments/validate-payee`, {
+    const response = await fetch(`${getBaseUrl()}/payments/validate-payee`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
@@ -67,7 +66,7 @@ const api = {
   },
 
   async getPaymentStatus(referenceId) {
-    const response = await fetch(`${config.BASE_URL}/payments/status/${referenceId}`);
+    const response = await fetch(`${getBaseUrl()}/payments/status/${referenceId}`);
     if (!response.ok) throw new Error('Failed to get payment status');
     return response.text();
   }
@@ -84,7 +83,7 @@ const SendSMSForm = ({ showToast }) => {
       showToast('All fields are required', 'error');
       return;
     }
-    
+
     setLoading(true);
     try {
       const result = await api.sendSMS(formData, sendType);
@@ -158,7 +157,7 @@ const CheckSMSStatus = ({ showToast }) => {
       showToast('Reference ID is required', 'error');
       return;
     }
-    
+
     setLoading(true);
     try {
       const result = await api.getSMSStatus(ref);
@@ -298,7 +297,7 @@ const InitiatePaymentForm = ({ showToast }) => {
       showToast('Amount must be at least 1', 'error');
       return;
     }
-    
+
     setLoading(true);
     try {
       const payload = {
@@ -366,16 +365,18 @@ const InitiatePaymentForm = ({ showToast }) => {
             placeholder="Enter reference"
           />
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Sublist ID</label>
-          <input
-            type="text"
-            value={formData.sublistid}
-            onChange={(e) => setFormData({ ...formData, sublistid: e.target.value })}
-            className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            placeholder="Enter sublist ID"
-          />
-        </div>
+        {formData.channel === 'BANK' && (
+          <div>
+            <label className="block text-sm font-medium mb-1">Sublist ID</label>
+            <input
+              type="text"
+              value={formData.sublistid}
+              onChange={(e) => setFormData({ ...formData, sublistid: e.target.value })}
+              className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Enter sublist ID"
+            />
+          </div>
+        )}
         <button
           onClick={handleSubmit}
           disabled={loading}
@@ -404,7 +405,7 @@ const ValidatePayeeForm = ({ showToast }) => {
       showToast('Receiver and Channel are required', 'error');
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await api.validatePayee(formData);
@@ -447,16 +448,18 @@ const ValidatePayeeForm = ({ showToast }) => {
             ))}
           </select>
         </div>
-        <div>
-          <label className="block text-sm font-medium mb-1">Sublist ID</label>
-          <input
-            type="text"
-            value={formData.sublistid}
-            onChange={(e) => setFormData({ ...formData, sublistid: e.target.value })}
-            className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            placeholder="Enter sublist ID"
-          />
-        </div>
+        {formData.channel === 'BANK' && (
+          <div>
+            <label className="block text-sm font-medium mb-1">Sublist ID</label>
+            <input
+              type="text"
+              value={formData.sublistid}
+              onChange={(e) => setFormData({ ...formData, sublistid: e.target.value })}
+              className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+              placeholder="Enter sublist ID"
+            />
+          </div>
+        )}
         <button
           onClick={handleSubmit}
           disabled={loading}
@@ -485,7 +488,7 @@ const CheckPaymentStatus = ({ showToast }) => {
       showToast('Reference ID is required', 'error');
       return;
     }
-    
+
     setLoading(true);
     try {
       const result = await api.getPaymentStatus(referenceId);
@@ -539,9 +542,19 @@ const CheckPaymentStatus = ({ showToast }) => {
 export default function App() {
   const [activeTab, setActiveTab] = useState('sms');
   const [toast, setToast] = useState(null);
+  const [baseUrl, setBaseUrl] = useState(getBaseUrl());
+  const [isEditingUrl, setIsEditingUrl] = useState(false);
+  const [tempUrl, setTempUrl] = useState(baseUrl);
 
   const showToast = (message, type) => {
     setToast({ message, type });
+  };
+
+  const handleSaveUrl = () => {
+    localStorage.setItem('api_base_url', tempUrl);
+    setBaseUrl(tempUrl);
+    setIsEditingUrl(false);
+    showToast('Base URL updated successfully', 'success');
   };
 
   return (
@@ -553,11 +566,42 @@ export default function App() {
           onClose={() => setToast(null)}
         />
       )}
-      
+
       <header className="bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
           <h1 className="text-2xl font-bold text-gray-900">API Test Dashboard</h1>
-          <p className="text-sm text-gray-600">Base URL: {config.BASE_URL}</p>
+          <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg border">
+            <Settings className="w-4 h-4 text-gray-500" />
+            <span className="text-sm font-medium text-gray-600">Base URL:</span>
+            {isEditingUrl ? (
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={tempUrl}
+                  onChange={(e) => setTempUrl(e.target.value)}
+                  className="px-2 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+                <button
+                  onClick={handleSaveUrl}
+                  className="p-1 text-green-600 hover:bg-green-50 rounded"
+                  title="Save"
+                >
+                  <Save className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <span className="text-sm text-gray-800 font-mono">{baseUrl}</span>
+                <button
+                  onClick={() => setIsEditingUrl(true)}
+                  className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                  title="Edit"
+                >
+                  <Edit2 className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -566,21 +610,19 @@ export default function App() {
           <div className="flex gap-2 border-b">
             <button
               onClick={() => setActiveTab('sms')}
-              className={`px-6 py-3 font-medium transition ${
-                activeTab === 'sms'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
+              className={`px-6 py-3 font-medium transition ${activeTab === 'sms'
+                ? 'border-b-2 border-blue-600 text-blue-600'
+                : 'text-gray-600 hover:text-gray-900'
+                }`}
             >
               SMS Operations
             </button>
             <button
               onClick={() => setActiveTab('payments')}
-              className={`px-6 py-3 font-medium transition ${
-                activeTab === 'payments'
-                  ? 'border-b-2 border-blue-600 text-blue-600'
-                  : 'text-gray-600 hover:text-gray-900'
-              }`}
+              className={`px-6 py-3 font-medium transition ${activeTab === 'payments'
+                ? 'border-b-2 border-blue-600 text-blue-600'
+                : 'text-gray-600 hover:text-gray-900'
+                }`}
             >
               Payment Operations
             </button>
