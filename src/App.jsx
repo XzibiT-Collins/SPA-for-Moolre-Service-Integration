@@ -29,19 +29,28 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to send SMS');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to send SMS');
+    }
     return response.json();
   },
 
   async getSMSStatus(ref) {
     const response = await fetch(`${getBaseUrl()}/sms/get-status/${ref}`);
-    if (!response.ok) throw new Error('Failed to get SMS status');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to get SMS status');
+    }
     return response.text();
   },
 
   async getAllMessages() {
     const response = await fetch(`${getBaseUrl()}/sms/all`);
-    if (!response.ok) throw new Error('Failed to fetch messages');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to fetch messages');
+    }
     return response.json();
   },
 
@@ -51,7 +60,10 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to initiate payment');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to initiate payment');
+    }
     return response.text();
   },
 
@@ -61,13 +73,19 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to validate payee');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to validate payee');
+    }
     return response.text();
   },
 
   async getPaymentStatus(referenceId) {
     const response = await fetch(`${getBaseUrl()}/payments/status/${referenceId}`);
-    if (!response.ok) throw new Error('Failed to get payment status');
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.description || 'Failed to get payment status');
+    }
     return response.text();
   }
 };
@@ -569,7 +587,7 @@ export default function App() {
 
       <header className="bg-white shadow-sm">
         <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
-          <h1 className="text-2xl font-bold text-gray-900">API Test Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Moolre API Test Dashboard</h1>
           <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg border">
             <Settings className="w-4 h-4 text-gray-500" />
             <span className="text-sm font-medium text-gray-600">Base URL:</span>
